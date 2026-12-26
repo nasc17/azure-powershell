@@ -1,22 +1,25 @@
-### Example 1: {{ Add title here }}
+### Example 1: Apply a maintenance event immediately
 ```powershell
-{{ Add code here }}
+Add-AzPostgreSqlFlexibleServerMaintenanceEventNow -ResourceGroupName exampleresourcegroup -ServerName exampleserver -MaintenanceEventId XXXX-111
 ```
 
 ```output
-{{ Add output here (remove the output block if the example doesn't have an output) }}
+AppliedNow LastUpdatedTime       MaintenanceEventId PlannedEndTime        PlannedStartTime      ServerId                                                                                                                                         Status
+---------- ---------------       ------------------ --------------        ----------------      --------                                                                                                                                         ------
+True       4/15/2026 10:05:00 AM XXXX-111           4/15/2026 10:05:00 AM 4/15/2026 10:00:00 AM /subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBforPostgreSQL/flexibleServers/exampleserver Rescheduled
 ```
 
-{{ Add description here }}
+Applies the maintenance event 'XXXX-111' on the Azure Database for PostgreSQL flexible server 'exampleserver' immediately, instead of waiting for its scheduled time.
 
-### Example 2: {{ Add title here }}
+### Example 2: Apply a maintenance event immediately using pipeline input
 ```powershell
-{{ Add code here }}
+Get-AzPostgreSqlFlexibleServerMaintenanceEvent -ResourceGroupName exampleresourcegroup -ServerName exampleserver -Id XXXX-111 | Add-AzPostgreSqlFlexibleServerMaintenanceEventNow
 ```
 
 ```output
-{{ Add output here (remove the output block if the example doesn't have an output) }}
+AppliedNow LastUpdatedTime       MaintenanceEventId PlannedEndTime        PlannedStartTime      ServerId                                                                                                                                         Status
+---------- ---------------       ------------------ --------------        ----------------      --------                                                                                                                                         ------
+True       4/15/2026 10:05:00 AM XXXX-111           4/15/2026 10:05:00 AM 4/15/2026 10:00:00 AM /subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBforPostgreSQL/flexibleServers/exampleserver Rescheduled
 ```
 
-{{ Add description here }}
-
+Gets the maintenance event 'XXXX-111' and pipes it to the cmdlet to apply it immediately.

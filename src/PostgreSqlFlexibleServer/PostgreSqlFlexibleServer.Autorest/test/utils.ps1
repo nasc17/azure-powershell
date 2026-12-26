@@ -372,17 +372,9 @@ function setupEnv() {
     if ($TestMode -eq 'live') {
         $envFile = 'localEnv.json'
     }
-    # Do not persist subscription and tenant identifiers to tracked env files.
-    $persistEnv = @{}
-    foreach ($entry in $env.GetEnumerator()) {
-        if ($entry.Key -in @('SubscriptionId', 'Tenant')) {
-            continue
-        }
-
-        $persistEnv[$entry.Key] = $entry.Value
-    }
-
-    set-content -Path (Join-Path $PSScriptRoot $envFile) -Value (ConvertTo-Json $persistEnv)
+    # The generated loadEnv.ps1 reads SubscriptionId and Tenant from this file, so they are persisted here.
+    # cleanupEnv replaces them with placeholders after recording.
+    set-content -Path (Join-Path $PSScriptRoot $envFile) -Value (ConvertTo-Json $env)
 }
 
 function Protect-RecordingIdentifiers {
@@ -394,7 +386,8 @@ function Protect-RecordingIdentifiers {
         return
     }
 
-    foreach ($file in Get-ChildItem -Path $PSScriptRoot -Filter '*.Recording.json' -File) {
+    $files = @(Get-ChildItem -Path $PSScriptRoot -Filter '*.Recording.json' -File) + @(Get-ChildItem -Path $PSScriptRoot -Filter 'env.json' -File)
+    foreach ($file in $files) {
         $content = Get-Content -LiteralPath $file.FullName -Raw
         $sanitized = $content
         foreach ($identifier in $Identifiers) {

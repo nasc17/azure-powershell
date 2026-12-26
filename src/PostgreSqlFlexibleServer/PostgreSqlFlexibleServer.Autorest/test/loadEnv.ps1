@@ -17,27 +17,13 @@ if ($TestMode -eq 'live') {
     $envFile = 'localEnv.json'
 }
 
-$envFilePath = Join-Path $PSScriptRoot $envFile
-if (-not (Test-Path -LiteralPath $envFilePath)) {
-    $envFilePath = Join-Path (Split-Path -Parent $PSScriptRoot) $envFile
-}
-$env = [pscustomobject]@{}
-if (Test-Path -LiteralPath $envFilePath) {
-    $env = Get-Content -LiteralPath $envFilePath -Raw | ConvertFrom-Json
-}
-
-if ($TestMode -in @('live', 'record')) {
-    $context = Get-AzContext -ErrorAction Stop
-    $subscriptionId = $context.Subscription.Id
-    $tenantId = $context.Tenant.Id
-    if (-not $subscriptionId) {
-        throw 'No active subscription was selected for the test run.'
-    }
+if (Test-Path -Path (Join-Path $PSScriptRoot $envFile)) {
+    $envFilePath = Join-Path $PSScriptRoot $envFile
 } else {
-    $subscriptionId = 'ffffffff-ffff-ffff-ffff-ffffffffffff'
-    $tenantId = $subscriptionId
+    $envFilePath = Join-Path $PSScriptRoot '..\$envFile'
 }
-
-$env | Add-Member -NotePropertyName SubscriptionId -NotePropertyValue $subscriptionId -Force
-$env | Add-Member -NotePropertyName Tenant -NotePropertyValue $tenantId -Force
-$PSDefaultParameterValues = @{ '*:Tenant' = $tenantId }
+$env = @{}
+if (Test-Path -Path $envFilePath) {
+    $env = Get-Content (Join-Path $PSScriptRoot $envFile) | ConvertFrom-Json
+    $PSDefaultParameterValues=@{"*:Tenant"=$env.Tenant}
+}
